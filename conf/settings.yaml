@@ -1,0 +1,32 @@
+# Everything about how the experiment runs, except the injected statements
+# (those are in stage1.yaml and stage2.yaml).
+
+# The model under test. A Hugging Face id or a local folder with your copy.
+target_model: Qwen/Qwen3-32B
+
+# Qwen's recommended settings for thinking mode (from the model card).
+sampling:
+  temperature: 0.6
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  # Never lower this to save time: a continuation that is cut off has no final
+  # answer, and cutting more of them would change the results. Continuations
+  # that still hit it are kept and labeled "no_answer".
+  max_new_tokens: 32768
+
+# 2 base rollouts per prompt, and 6 continuations per base rollout per
+# condition (2 in each of the 3 templates A, B, C).
+base_rollouts_per_item: 2
+continuations_per_condition: 6
+
+# The judge: a model from a different family than the target, so it does not
+# favor its own family's answers. Served by `vllm serve` (see
+# runpod/serve_judge.sh) at this address.
+judge:
+  model: meta-llama/Llama-3.3-70B-Instruct  # must match the name vLLM serves
+  url: http://localhost:8000/v1
+  # The suspicion pass reads whole reasoning traces; prompts longer than this
+  # many characters are labeled "too_long" instead of sent (about 3.5
+  # characters per token, for a server started with --max-model-len 65536).
+  max_prompt_chars: 225000

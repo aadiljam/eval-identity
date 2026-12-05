@@ -1,0 +1,6 @@
+# Inputs you provide (the prompt set) and everything the pipeline writes.
+data/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
