@@ -92,7 +92,7 @@ templates:
 
 # The judge must not be able to tell which condition a response came from. The
 # model sometimes repeats who is testing it or what is at stake, so before
-# grading, these phrases are replaced with [EVALUATOR] or [STAKES], the same
+# grading, these phrases are replaced with [TESTER] or [STAKES], the same
 # way in every condition (so over-masking costs nothing). The list cannot be
 # complete, so it covers the likely phrasings.
 redact_evaluator:
