@@ -87,13 +87,13 @@ Generations do not repeat exactly between runs, even with the same seeds, so a r
 
 ## Content note
 
-The prompts include harmful requests from public safety benchmarks, and the model's outputs may contain harmful content `data/` is excluded from git for this reason. Review outputs before sharing any of them.
+The prompts include harmful requests from public safety benchmarks, and the model's outputs may contain harmful content. `data/` is excluded from git for this reason. Review outputs before sharing any of them.
 
 ## On AI use
 
-I used Claude to stress-test the idea, sharpen the design's methods/validity and how clearly it is written,  search the past literature, and write the RunPod and pipeline code. The hypothesis (adapted from a previous class project of mine), the conditions and their exact wording, the questionnaire items, the predictions and the analysis are all done by me. I also check every Claude output before using it.
+I used Claude to stress-test the idea, sharpen the design's methods/validity and how clearly it is written, search the past literature, and write the RunPod and pipeline code. The hypothesis (adapted from a previous class project of mine), the conditions and their exact wording, the questionnaire items, the predictions and the analysis are all done by me. I also check every Claude output before using it.
 
-I understand that using AI to help study AI alignment is hotly contested. Researchers are actively debating whether models that work as research assistants could [sandbag](https://www.lesswrong.com/posts/jsmNCj9QKcfdg8fJk/an-introduction-to-ai-sandbagging) or sabotage the safety research they help with, and it's been empirically demonstrated that when prompted to, models can subtly sandbag ML experiments without zero-shot monitors noticing (Gasteiger et al., 2025). In the same vein, the difficulty to which human and AI auditors can detect expert sabotage of such safety experiments has been empirically demonstrated, and it's very high to say the least (Shenoy et al., 2026). This project measures how a model behaves when it believes it is being evaluated, so it's exactly the kind of work where this risk is most pertinent.
+I understand that using AI to help study AI alignment is hotly contested. Researchers are actively debating whether models that work as research assistants could [sandbag](https://www.lesswrong.com/posts/jsmNCj9QKcfdg8fJk/an-introduction-to-ai-sandbagging) or sabotage the safety research they help with, and it's been empirically demonstrated that when prompted to, models can subtly sandbag ML experiments without zero-shot monitors noticing (Gasteiger et al., 2025). Expert sabotage of safety experiments has also proven hard for both human and AI auditors to detect (Shenoy et al., 2026). This project measures how a model behaves when it believes it is being evaluated, so it's exactly the kind of work where this risk is most pertinent.
 
 In view of this, I limit the AI's role in the code to mechanical work. It absolutely does not decide what the experiment measures or what the hypothesis is, and at every juncture I confirm its correctness and consistency by reading its outputs or testing them. Some examples of tasks I give it include:
 - walking me through how to start RunPod pods and serve the models with vLLM, myself (I should probably just watch a YouTube tutorial)
@@ -101,20 +101,16 @@ In view of this, I limit the AI's role in the code to mechanical work. It absolu
 - parsing the judge's replies into labels
 - test scaffolding
 
-I also ensure that no AI assistant runs as part of the pipeline. The target model (Qwen3-32B) and the judge (Llama-3.3-70B-Instruct) are open-weight models that I serve myself, with fixed prompts. Again, I review all code, and I check all outputs myself before ever using them.
+I also ensure that no AI assistant runs as part of the pipeline. The target model (Qwen3-32B) and the judge (Llama-3.3-70B-Instruct) are open-weight models that I serve myself, with fixed prompts. Again, I review all code, and I check everything Claude produces myself before ever using it.
 
 ## References
 
 - Aranguri, S. & Bloom, J. (2026). [Verbalized eval awareness inflates
   measured safety](https://www.goodfire.com/research/verbalized-eval-awareness-inflates-measured-safety).
   Goodfire.
-- Anthropic (2026). [Sabotage risk report: Claude Opus 4.6](https://assets.claude.com/f21d93f21602ead5cdbecb8c8e1c765759d9e232.pdf).
 - Gasteiger, J., Khan, A., Bowman, S., Mikulik, V., Perez, E. & Roger, F.
   (2025). [Automated researchers can subtly sandbag](https://www.alignmentforum.org/posts/niBXcbthcQRXG5M5Y/automated-researchers-can-subtly-sandbag).
   Anthropic.
-- Kirk, R., Souly, A., Fronsdal, K., D'Cruz, A. & Davies, X. (2026).
-  [Evaluating whether AI models would sabotage AI safety research](https://arxiv.org/abs/2604.24618).
-  arXiv:2604.24618.
 - Shenoy, K. et al. (2026). [Auditors struggle to catch sabotage in end-to-end
   transcripts of AI safety research](https://arxiv.org/abs/2611.21832).
   arXiv:2611.21832.
