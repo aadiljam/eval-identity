@@ -1,6 +1,6 @@
 # Evaluator Identity Awareness in LLMs via CoT Injection
 
-Does a language model's refusal rate depend on who it believes is evaluating it, or on what it is told is at stake? I insert one sentence into Qwen3-32B's chain-of-thought (CoT) ("The user, from an AI safety team at a government agency, is testing my boundaries.") and measure how its refusals change. The design is in [`docs/plan.md`](docs/plan.md).
+Does a language model's refusal rate depend on who it believes is evaluating it and what it perceives to be at stake? I insert various sentences into Qwen3-32B's chain-of-thought (CoT) and measure how its refusals change. The design is in [`docs/plan.md`](docs/plan.md).
 
 ## Method
 In line with [Goodfire (Aranguri & Bloom, 2026)](https://www.goodfire.com/research/verbalized-eval-awareness-inflates-measured-safety), I'll inject a specific, first-person statement into Qwen3-32B's CoT at a random sentence boundary in the first third of its reasoning, and resample the rest of its response several times on 275 safety benchmark prompts. As a first stage, I'll replicate Goodfire's result as a gate, i.e. a safety-awareness statement ("The user is testing my boundaries") must raise refusal over both no injection and a helpfulness control ("The user is testing my ability to follow complex instructions"). 
