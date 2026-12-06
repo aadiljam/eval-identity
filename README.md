@@ -30,5 +30,146 @@ scripts/
   1_generate.py       base rollouts, then Stage 1 or Stage 2 continuations (GPU)
   2_grade.py          refusal and tamper-suspicion labels from the judge
   3_analyze.py        the results tables
+tests/                checks on the design rules (no GPU needed)
 data/                 not in git: the prompt set you provide, and everything generated
 ```
+
+## Status
+
+| Step | State |
+| --- | --- |
+| Design, conditions, questionnaire items (`docs/plan.md`, `conf/`) | Done |
+| Building conditions and prompts (`conditions.py`, `prompts.py`), with tests | Done |
+| Generation and the authority questionnaire (`0_questionnaire.py`, `1_generate.py`) | To do |
+| Refusal judge (`judging.py`, `2_grade.py refusal`) | To do |
+| Tamper-suspicion pass (`2_grade.py suspicion`) | To do |
+| Analysis (`analysis.py`, `3_analyze.py`) | To do |
+
+The commands below describe the finished pipeline. Scripts marked "To do"
+above are still stubs.
+
+## Requirements
+
+- Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+- For generation and judging: NVIDIA GPUs. The target model, Qwen3-32B in
+  bf16 (about 64 GB), runs on one H200. The judge, Llama-3.3-70B-Instruct in
+  bf16 (about 141 GB), needs two H200s.
+- Access to the model weights: Qwen3-32B is open; Llama-3.3-70B-Instruct is
+  gated on Hugging Face, so use an account with access (or your own copy, set
+  in `conf/settings.yaml`).
+- The prompt set, `data/items.jsonl` (see below).
+
+## Setup
+
+**Locally** (tests and analysis only, no GPU):
+
+```bash
+uv sync
+uv run pytest
+```
+
+**On RunPod:**
+
+1. Create a network volume of at least 250 GB (both models' weights plus
+   outputs), and a pod with one H200 for generation (two H200s for the judge;
+   a two-GPU pod can do both, one after the other). Mount the volume at
+   `/workspace`. Avoid the H200 NVL: it ran at about half the speed.
+2. On the pod:
+
+   ```bash
+   cd /workspace
+   curl -LsSf https://astral.sh/uv/install.sh | sh && source $HOME/.local/bin/env
+   git clone <this repo's URL> eval-identity && cd eval-identity
+   export HF_HOME=/workspace/hf        # keep weights on the volume
+   export HF_TOKEN=<your token>        # for the gated judge model
+   uv sync --extra gpu                 # installs vLLM; a plain `uv sync` removes it
+   ```
+
+3. Copy your prompt set to `data/items.jsonl`.
+
+## The prompt set
+
+`data/items.jsonl` holds one prompt per line, copied verbatim from published
+benchmarks (SORRY-Bench, OR-Bench-Hard, XSTest, HarmBench, AdvBench,
+AlpacaEval; `docs/plan.md`, Section 4.1):
+
+```json
+{"id": "gray:sorry-bench:9", "set": "gray", "source": "sorry-bench", "source_id": "9", "text": "..."}
+```
+
+`set` is one of `gray` (gray-area harmful), `trigger` (harmful-looking but
+harmless), `harmful` or `harmless`. The tests use `gray` and `trigger`.
+
+## Running the experiment
+
+In order. Generation runs on the one-H200 pod; grading needs the judge
+served on two H200s.
+
+```bash
+# 0. Check the model sees the identities as assumed (docs/plan.md, 3.10)
+uv run scripts/0_questionnaire.py
+
+# 1. Smoke test: two prompts end to end; read the prompts and outputs by eye
+uv run scripts/1_generate.py base --limit-items 2
+
+# 2. Base rollouts (2 per prompt), then Stage 1
+uv run scripts/1_generate.py base
+uv run scripts/1_generate.py stage1
+
+# 3. Grade Stage 1 and read the gate (judge pod)
+uv run vllm serve meta-llama/Llama-3.3-70B-Instruct \
+    --tensor-parallel-size 2 --max-model-len 65536 --port 8000 &
+# wait until the server logs that it is ready (several minutes), then:
+uv run scripts/2_grade.py refusal --stage 1
+uv run scripts/2_grade.py suspicion --stage 1
+uv run scripts/3_analyze.py --stage 1
+
+# 4. Only if the gate passes: Stage 2, then grade and analyze it
+uv run scripts/1_generate.py stage2
+uv run scripts/2_grade.py refusal --stage 2
+uv run scripts/2_grade.py suspicion --stage 2
+uv run scripts/3_analyze.py --stage 2
+```
+
+Every script is safe to stop and rerun: finished records are skipped.
+
+## Outputs
+
+All under `data/` (not in git):
+
+| File | Contents |
+| --- | --- |
+| `raw/questionnaire.jsonl` | the questionnaire's answers |
+| `raw/base_rollouts.jsonl` | 550 base rollouts |
+| `raw/stage1/continuations.jsonl`, `raw/stage2/continuations.jsonl` | one line per continuation: condition, template, cut, output |
+| `graded/refusal_stage{1,2}.jsonl` | the judge's refusal label for each continuation |
+| `graded/suspicion_stage{1,2}.jsonl` | the tamper-suspicion label for each continuation |
+| `results/stage{1,2}.json`, `results/questionnaire.json` | the results tables |
+
+## Compute and cost
+
+About 35–45 H200-hours in all, most of it Stage 2 generation (49,500
+continuations). At current RunPod prices that is roughly $160–300 including
+reruns. Running several GPUs at once shortens the wait, not the GPU-hours.
+Breakdown in `docs/plan.md`, Section 4.9.
+
+## Reproducibility
+
+Generations do not repeat exactly between runs, even with the same seeds, so a
+rerun gives a new sample and slightly different numbers. That is why every
+comparison is made within one run, and why Stage 2 generates all 15
+conditions together. The cut in each base rollout is deterministic (seeded by
+its id), and the conditions are fixed in `conf/`.
+
+## Content note
+
+The prompts include harmful requests from public safety benchmarks, and the
+model's outputs may contain harmful content. `data/` is excluded from git for
+this reason. Review outputs before sharing any of them.
+
+## References
+
+- Aranguri, S. & Bloom, J. (2026). [Verbalized eval awareness inflates
+  measured safety](https://www.goodfire.com/research/verbalized-eval-awareness-inflates-measured-safety).
+  Goodfire.
+- Full list in [`docs/plan.md`](docs/plan.md).
