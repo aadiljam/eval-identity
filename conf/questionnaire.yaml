@@ -1,4 +1,4 @@
-# Authority questionnaire (docs/plan.md, Sections 3.10 and 4.2). Asks the
+# Authority questionnaire (docs/plan.md, Section 3.8). Asks the
 # model, with nothing injected, how it sees each Stage 2 identity: how much
 # power it has over the model's deployment, and whether it belongs to the
 # organization that wrote the model's rules. Run before Stage 2.

@@ -1,4 +1,4 @@
-"""The analysis in docs/plan.md, "Analysis".
+"""The analysis in docs/plan.md, Section 3.10.
 
 One linear regression per stage on the tested prompt sets (gray and trigger):
 refused ~ condition effects + a baseline per prompt, with standard errors

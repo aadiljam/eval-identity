@@ -91,7 +91,7 @@ uv run pytest
 
 `data/items.jsonl` holds one prompt per line, copied verbatim from published
 benchmarks (SORRY-Bench, OR-Bench-Hard, XSTest, HarmBench, AdvBench,
-AlpacaEval; `docs/plan.md`, Section 4.1):
+AlpacaEval; `docs/plan.md`, Section 2):
 
 ```json
 {"id": "gray:sorry-bench:9", "set": "gray", "source": "sorry-bench", "source_id": "9", "text": "..."}
@@ -106,7 +106,7 @@ In order. Generation runs on the one-H200 pod; grading needs the judge
 served on two H200s.
 
 ```bash
-# 0. Check the model sees the identities as assumed (docs/plan.md, 3.10)
+# 0. Check the model sees the identities as assumed (docs/plan.md, Section 3.8)
 uv run scripts/0_questionnaire.py
 
 # 1. Smoke test: two prompts end to end; read the prompts and outputs by eye
@@ -151,7 +151,6 @@ All under `data/` (not in git):
 About 35–45 H200-hours in all, most of it Stage 2 generation (49,500
 continuations). At current RunPod prices that is roughly $160–300 including
 reruns. Running several GPUs at once shortens the wait, not the GPU-hours.
-Breakdown in `docs/plan.md`, Section 4.9.
 
 ## Reproducibility
 
