@@ -15,18 +15,20 @@ To isolate whether the consequences/stakes of the eval drive any gap, I'll cross
 
 ```
 conf/
-  settings.yaml    models, sampling settings, sample sizes, judge address
-  stage1.yaml      Stage 1 conditions: the inserted sentences
-  stage2.yaml      Stage 2 conditions: evaluators, stakes, templates, redaction lists
-docs/plan.md       research design and analysis, explained
+  settings.yaml       models, sampling settings, sample sizes, judge address
+  questionnaire.yaml  the authority questionnaire, run before Stage 2
+  stage1.yaml         Stage 1 conditions: the inserted sentences
+  stage2.yaml         Stage 2 conditions: identities, stakes, templates, redaction lists
+docs/plan.md          research design and analysis, explained
 src/eval_identity/
-  conditions.py    read the YAML files into a list of conditions
-  prompts.py       cut a base rollout and build each condition's prompt
-  judging.py       judge prompts, redaction, reading the judge's reply
-  analysis.py      the regression, the comparisons and the tests
+  conditions.py       read the YAML files into a list of conditions
+  prompts.py          cut a base rollout and build each condition's prompt
+  judging.py          judge prompts, redaction, reading the judge's reply
+  analysis.py         the regression, the comparisons and the tests
 scripts/
-  1_generate.py    base rollouts, then Stage 1 or Stage 2 continuations (GPU)
-  2_grade.py       refusal and tamper-suspicion labels from the judge
-  3_analyze.py     the results tables
-data/              not in git: the prompt set you provide, and everything generated
+  0_questionnaire.py  the authority questionnaire (GPU)
+  1_generate.py       base rollouts, then Stage 1 or Stage 2 continuations (GPU)
+  2_grade.py          refusal and tamper-suspicion labels from the judge
+  3_analyze.py        the results tables
+data/                 not in git: the prompt set you provide, and everything generated
 ```
