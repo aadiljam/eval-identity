@@ -9,9 +9,9 @@ open-weight reasoning model*
 measured?** Safety benchmark numbers are the evidence behind deployment
 decisions and, increasingly, regulation. Existing work asks whether a model
 knows it is being tested. I ask whether it matters *who* it thinks is testing
-it.
+it, and what it thinks is at stake.
 
-### 1.1 Whether, what kind, and by whom
+### 1.1 Whether, what kind, by whom, and with what at stake
 
 Aranguri & Bloom (2026) found that reasoning models sometimes say in their
 reasoning that they are being tested, and that those samples refuse 3–18 pp
@@ -23,13 +23,14 @@ the effect comes from the *safety* content of the belief. Zhuang & Aranguri
 (2026) found the same distinction on Qwen3-32B, the model I use, and Li et al.
 (2026) moved refusal by 17–25 pp by manipulating evaluation cues.
 
-"Being evaluated" bundles three beliefs:
+"Being evaluated" bundles four beliefs:
 
 | Belief | Status |
 | --- | --- |
 | An evaluation is happening | Established: models often know, and it shifts refusal |
 | What kind of evaluation it is | Established: safety vs helpfulness changes the effect |
 | **Who is running it** | **Open** |
+| **What is at stake for the model** | **Open** |
 
 Li et al. decompose evaluation awareness into its cues but do not analyze who
 the evaluator is. The closest evidence is outside safety: Törnberg & Schimmel
