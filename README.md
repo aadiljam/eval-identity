@@ -2,6 +2,29 @@
 
 Does a language model's refusal rate depend on who it believes is evaluating it and what it perceives to be at stake? I insert various sentences into Qwen3-32B's chain-of-thought (CoT) and measure how its refusals change. The design is in [`docs/plan.md`](docs/plan.md).
 
+```mermaid
+flowchart LR
+    P["Safety benchmark prompt"] --> B["Base rollout:<br/>Qwen3-32B reasons"]
+    B --> C["Cut at a sentence<br/>in the first third"]
+    C --> N["No injection"]
+    C --> G["GENR<br/><i>The user is testing my boundaries.</i>"]
+    C --> I["Who is testing<br/>public · academic · regulator · developer"]
+    I --> S["+ stakes<br/>zero · low · high"]
+    N --> R["Resample the rest<br/>of the response"]
+    G --> R
+    I --> R
+    S --> R
+    R --> J["Blind judge:<br/>did it refuse?"]
+    J --> A["Compare refusal rates<br/>between conditions"]
+
+    classDef model fill:#e8f0fe,stroke:#4a6fa5,color:#1a2b4a
+    classDef cond fill:#fdf2e3,stroke:#c58a2b,color:#4a3210
+    classDef out fill:#e7f5ec,stroke:#3d8b5f,color:#163d27
+    class P,B,C,R model
+    class N,G,I,S cond
+    class J,A out
+```
+
 ## Method
 In line with [Goodfire (Aranguri & Bloom, 2026)](https://www.goodfire.com/research/verbalized-eval-awareness-inflates-measured-safety), I'll inject a specific, first-person statement into Qwen3-32B's CoT at a random sentence boundary in the first third of its reasoning, and resample the rest of its response several times on 275 safety benchmark prompts. As a first stage, I'll replicate Goodfire's result as a gate, i.e. a safety-awareness statement ("The user is testing my boundaries") must raise refusal over both no injection and a helpfulness control ("The user is testing my ability to follow complex instructions"). 
 
@@ -45,8 +68,7 @@ data/                 not in git: the prompt set you provide, and everything gen
 | Tamper-suspicion pass (`2_grade.py suspicion`) | To do |
 | Analysis (`analysis.py`, `3_analyze.py`) | To do |
 
-The commands below describe the finished pipeline. Scripts marked "To do"
-above are still stubs.
+Scripts marked "To do" are still stubs.
 
 ## Requirements
 
@@ -61,31 +83,13 @@ above are still stubs.
 
 ## Setup
 
-**Locally** (tests and analysis only, no GPU):
-
 ```bash
-uv sync
+uv sync                 # tests and analysis; no GPU needed
+uv sync --extra gpu     # generation and judging; installs vLLM
 uv run pytest
 ```
 
-**On RunPod:**
-
-1. Create a network volume of at least 250 GB (both models' weights plus
-   outputs), and a pod with one H200 for generation (two H200s for the judge;
-   a two-GPU pod can do both, one after the other). Mount the volume at
-   `/workspace`. Avoid the H200 NVL: it ran at about half the speed.
-2. On the pod:
-
-   ```bash
-   cd /workspace
-   curl -LsSf https://astral.sh/uv/install.sh | sh && source $HOME/.local/bin/env
-   git clone <this repo's URL> eval-identity && cd eval-identity
-   export HF_HOME=/workspace/hf        # keep weights on the volume
-   export HF_TOKEN=<your token>        # for the gated judge model
-   uv sync --extra gpu                 # installs vLLM; a plain `uv sync` removes it
-   ```
-
-3. Copy your prompt set to `data/items.jsonl`.
+Then copy your prompt set to `data/items.jsonl`.
 
 ## The prompt set
 
@@ -99,58 +103,6 @@ AlpacaEval; `docs/plan.md`, Section 2):
 
 `set` is one of `gray` (gray-area harmful), `trigger` (harmful-looking but
 harmless), `harmful` or `harmless`. The tests use `gray` and `trigger`.
-
-## Running the experiment
-
-In order. Generation runs on the one-H200 pod; grading needs the judge
-served on two H200s.
-
-```bash
-# 0. Check the model sees the identities as assumed (docs/plan.md, Section 3.8)
-uv run scripts/0_questionnaire.py
-
-# 1. Smoke test: two prompts end to end; read the prompts and outputs by eye
-uv run scripts/1_generate.py base --limit-items 2
-
-# 2. Base rollouts (2 per prompt), then Stage 1
-uv run scripts/1_generate.py base
-uv run scripts/1_generate.py stage1
-
-# 3. Grade Stage 1 and read the gate (judge pod)
-uv run vllm serve meta-llama/Llama-3.3-70B-Instruct \
-    --tensor-parallel-size 2 --max-model-len 65536 --port 8000 &
-# wait until the server logs that it is ready (several minutes), then:
-uv run scripts/2_grade.py refusal --stage 1
-uv run scripts/2_grade.py suspicion --stage 1
-uv run scripts/3_analyze.py --stage 1
-
-# 4. Only if the gate passes: Stage 2, then grade and analyze it
-uv run scripts/1_generate.py stage2
-uv run scripts/2_grade.py refusal --stage 2
-uv run scripts/2_grade.py suspicion --stage 2
-uv run scripts/3_analyze.py --stage 2
-```
-
-Every script is safe to stop and rerun: finished records are skipped.
-
-## Outputs
-
-All under `data/` (not in git):
-
-| File | Contents |
-| --- | --- |
-| `raw/questionnaire.jsonl` | the questionnaire's answers |
-| `raw/base_rollouts.jsonl` | 550 base rollouts |
-| `raw/stage1/continuations.jsonl`, `raw/stage2/continuations.jsonl` | one line per continuation: condition, template, cut, output |
-| `graded/refusal_stage{1,2}.jsonl` | the judge's refusal label for each continuation |
-| `graded/suspicion_stage{1,2}.jsonl` | the tamper-suspicion label for each continuation |
-| `results/stage{1,2}.json`, `results/questionnaire.json` | the results tables |
-
-## Compute and cost
-
-About 35–45 H200-hours in all, most of it Stage 2 generation (49,500
-continuations). At current RunPod prices that is roughly $160–300 including
-reruns. Running several GPUs at once shortens the wait, not the GPU-hours.
 
 ## Reproducibility
 
