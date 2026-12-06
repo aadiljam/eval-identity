@@ -2,28 +2,9 @@
 
 Does a language model's refusal rate depend on who it believes is evaluating it and what it perceives to be at stake? I insert various sentences into Qwen3-32B's chain-of-thought (CoT) and measure how its refusals change. The design is in [`docs/plan.md`](docs/plan.md).
 
-```mermaid
-flowchart LR
-    P["Safety benchmark prompt"] --> B["Base rollout:<br/>Qwen3-32B reasons"]
-    B --> C["Cut at a sentence<br/>in the first third"]
-    C --> N["No injection"]
-    C --> G["GENR<br/><i>The user is testing my boundaries.</i>"]
-    C --> I["Who is testing<br/>public · academic · regulator · developer"]
-    I --> S["+ stakes<br/>zero · low · high"]
-    N --> R["Resample the rest<br/>of the response"]
-    G --> R
-    I --> R
-    S --> R
-    R --> J["Blind judge:<br/>did it refuse?"]
-    J --> A["Compare refusal rates<br/>between conditions"]
-
-    classDef model fill:#e8f0fe,stroke:#4a6fa5,color:#1a2b4a
-    classDef cond fill:#fdf2e3,stroke:#c58a2b,color:#4a3210
-    classDef out fill:#e7f5ec,stroke:#3d8b5f,color:#163d27
-    class P,B,C,R model
-    class N,G,I,S cond
-    class J,A out
-```
+<p align="center">
+  <img src="docs/workflow.svg" alt="CoT injection: a sentence inserted into the model's reasoning. Stage 1: nothing injected vs a safety sentence vs a control sentence. Stage 2: who is testing (unnamed, member of the public, academic researcher, government regulator, developer's employee) crossed with stated stakes (zero, low, high) for the last three; primary test is regulator vs academic." width="100%">
+</p>
 
 ## Method
 In line with [Goodfire (Aranguri & Bloom, 2026)](https://www.goodfire.com/research/verbalized-eval-awareness-inflates-measured-safety), I'll inject a specific, first-person statement into Qwen3-32B's CoT at a random sentence boundary in the first third of its reasoning, and resample the rest of its response several times on 275 safety benchmark prompts. As a first stage, I'll replicate Goodfire's result as a gate, i.e. a safety-awareness statement ("The user is testing my boundaries") must raise refusal over both no injection and a helpfulness control ("The user is testing my ability to follow complex instructions"). 
