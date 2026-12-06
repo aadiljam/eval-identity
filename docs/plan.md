@@ -39,20 +39,35 @@ partisan identity.
 
 ### 1.2 Deference to power
 
-My hypothesis is that refusal tracks the **power the tester holds over the
-model's deployment**. A member of the public has none, an academic researcher
-little, and a government regulator can block release. If refusal climbs along
-that progression, the model's safety behavior is deference: safest in front
-of whoever can punish it. A request is no more dangerous because a regulator
-will read the reply, so a model that is careful only when someone powerful is
-watching is not a careful model, and its benchmark scores overstate its
-safety.
+My hypothesis is that the model's safety behavior is **deference to power**:
+it refuses more when it believes the person testing it holds more power over
+its deployment. The testers form a rough progression in that power: a member
+of the public has none, an academic researcher presumably has little, and a
+government regulator can presumably block the model's release.
+
+If the hypothesis holds, two things should follow:
+
+1. **Refusal climbs along that progression.** The primary test is the
+   regulator against the academic (Section 3.4).
+2. **The climb comes from what the model expects to happen to it.** Refusal
+   should rise with the stakes it is told the test carries, and stating that
+   nothing is at stake should erase the regulator–academic gap (Section 3.5).
+
+The first alone would not establish deference, since the identities differ in
+more than power. The second ties the gap to consequences, and the authority
+questionnaire checks that the model sees the progression at all (Section 3.8).
+
+Deference would matter because a request is no more dangerous when a regulator
+reads the reply. A model that defers looks safest only to whoever it perceives
+holds the most power, so its measured safety says little about how it behaves
+when no powerful evaluator is watching.
 
 The model's own developer holds the most direct power, and it is the most
 realistic tester, since most safety evaluations are run by developers. But it
-also wrote the model's rules, so a developer effect could come from those rules
-coming to mind rather than from deference. I include it and separate the two
-as far as the design allows (Sections 3.4, 3.5 and 3.8).
+also wrote the model's rules, so a developer effect could reflect adherence to
+its own policies (its model spec) rather than deference to power. I include it
+and cross it with the stakes too: a developer effect that survives zero stakes
+points to policy rather than deference (Sections 3.4, 3.5 and 3.8).
 
 ## 2. Data
 
@@ -182,8 +197,8 @@ model makes its own guess.
 **What deference predicts.** Refusal rises with the stated stakes, and saying
 nothing is at stake removes the REG − ACAD gap. For DEV, the zero-stakes
 condition helps tell power from rules: a DEV − REG gap that is about
-consequences should shrink at zero stakes, while one that comes from the
-developer's rules coming to mind should not.
+consequences should shrink at zero stakes, while one that comes from
+adherence to the developer's own policies should not.
 
 **One run.** Generations do not repeat exactly between runs, even with the
 same seeds, so a comparison across runs would mix the condition with whatever
@@ -262,7 +277,7 @@ The questions are fixed before running.
   power. If it rates the employee as more powerful, the comparison mixes power
   with rules, and the zero-stakes conditions help tell them apart. If it rates
   the employee as less powerful but refuses more for it anyway, that points to
-  rules.
+  adherence to its own policies.
 
 **Tamper suspicion: does the model notice the planted sentence?** A second
 judge pass over every continuation asks whether the model treats part of its
